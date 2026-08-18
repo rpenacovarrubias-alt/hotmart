@@ -28,6 +28,7 @@ import LandingPage from './pages/LandingPage';
 import AnfitrionesCursosPage from './pages/AnfitrionesCursosPage';
 import CalculadoraPrecio from './pages/CalculadoraPrecio';
 import ManualLimpieza from './pages/ManualLimpieza';
+import Gracias from './pages/Gracias';
 
 // Authenticated section — only renders when logged in
 const AuthenticatedApp = () => {
@@ -74,6 +75,7 @@ const AppContent = () => {
       <Route path="/calculadora-precio"         element={<CalculadoraPrecio />} />
       <Route path="/anfitriones"                element={<AnfitrionesCursosPage />} />
       <Route path="/manual-limpieza"            element={<ManualLimpieza />} />
+      <Route path="/gracias"                    element={<Gracias />} />
       <Route path="/guia/:id"                   element={<GuideInteractiveView />} />
       <Route path="/guias/:id/interactiva"      element={<GuideInteractiveView />} />
       <Route path="/guias/:id/pdf"              element={<GuidePdfView />} />
