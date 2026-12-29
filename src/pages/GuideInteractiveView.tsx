@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useNavigate } from 'react-router-dom';
+import { useGuide } from '../hooks/useGuide';
 import { toast } from 'sonner';
 import './GuideInteractive.css';
 
 const GuideInteractiveView = () => {
-  const { id } = useParams();
   const navigate = useNavigate();
-  const { guides } = useApp();
+  const { guide, loading, isSharedLink, pdfPath } = useGuide();
 
-  const guide = guides.find(g => g.id === id);
   const [copied, setCopied] = useState(false);
   const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
   
@@ -33,6 +31,15 @@ const GuideInteractiveView = () => {
       element.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
   };
+
+  if (loading) {
+    return (
+      <div className="error-screen">
+        <h2>Abriendo la guía…</h2>
+        <p>Un momento, estamos cargando la guía de tu estancia.</p>
+      </div>
+    );
+  }
 
   if (!guide) {
     return (
@@ -63,11 +70,16 @@ const GuideInteractiveView = () => {
     <div className="interactive-guide-wrapper bg-surface text-on-surface custom-scrollbar">
       {/* ── TOP NAVIGATION ── */}
       <header className="fixed top-0 w-full z-50 bg-surface border-b border-surface-variant shadow-sm h-16 flex justify-between items-center px-margin-mobile md:px-margin-desktop">
-        <button onClick={() => navigate('/guias')} className="flex items-center gap-2 text-on-surface hover:text-primary transition-colors active:scale-95 bg-transparent border-none cursor-pointer">
-          <span translate="no" className="material-symbols-outlined notranslate">arrow_back</span>
-          <span className="font-headline-md text-headline-md font-bold uppercase tracking-wider">REGRESAR</span>
-        </button>
-        <a href={`/guias/${guide.id}/pdf`} target="_blank" rel="noreferrer" className="bg-primary text-on-primary px-6 py-2 rounded-lg font-headline-md text-headline-md shadow-sm hover:brightness-110 active:scale-95 transition-all text-decoration-none flex items-center justify-center">
+        {/* REGRESAR: only visible for admin (not for guests viewing a shared link) */}
+        {!isSharedLink ? (
+          <button onClick={() => navigate('/guias')} className="flex items-center gap-2 text-on-surface hover:text-primary transition-colors active:scale-95 bg-transparent border-none cursor-pointer">
+            <span translate="no" className="material-symbols-outlined notranslate">arrow_back</span>
+            <span className="font-headline-md text-headline-md font-bold uppercase tracking-wider">REGRESAR</span>
+          </button>
+        ) : (
+          <div /> 
+        )}
+        <a href={pdfPath} target="_blank" rel="noreferrer" className="bg-primary text-on-primary px-6 py-2 rounded-lg font-headline-md text-headline-md shadow-sm hover:brightness-110 active:scale-95 transition-all text-decoration-none flex items-center justify-center">
           Guardar PDF
         </a>
       </header>

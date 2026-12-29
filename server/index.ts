@@ -7,6 +7,7 @@ import path from 'node:path';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 
 import airbnbReviews from '../api/airbnb-reviews.js';
+import guide from '../api/guide.js';
 import importAirbnb from '../api/import-airbnb.js';
 import landingReviews from '../api/landing-reviews.js';
 import scrapeReviews from '../api/scrape-reviews.js';
@@ -16,6 +17,7 @@ type Handler = (req: VercelRequest, res: VercelResponse) => unknown;
 // ponytail: lista manual — si agregas un archivo a api/, agrégalo aquí también.
 const ROUTES: Record<string, Handler> = {
   '/api/airbnb-reviews': airbnbReviews,
+  '/api/guide': guide,
   '/api/import-airbnb': importAirbnb,
   '/api/landing-reviews': landingReviews,
   '/api/scrape-reviews': scrapeReviews,

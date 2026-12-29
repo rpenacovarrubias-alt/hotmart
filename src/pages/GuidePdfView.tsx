@@ -1,5 +1,7 @@
-import { useNavigate, useParams } from 'react-router-dom';
-import { useApp } from '../context/AppContext';
+import { useNavigate } from 'react-router-dom';
+import { useGuide } from '../hooks/useGuide';
+import { airbnbHref } from '../utils/guideShare';
+import airbnbLogo from '../assets/airbnb-logo.png';
 import { ArrowLeft, Printer, Flame, Trash2, Check, Phone, Users } from 'lucide-react';
 import './PropertyGuide.css'; // Reutilizar clases base y agregar específicas
 import './GuidePdf.css';
@@ -31,22 +33,19 @@ const BlueskyIcon = () => (
 );
 
 const GuidePdfView = () => {
-  const { id } = useParams();
   const navigate = useNavigate();
-  const { guides } = useApp();
-
-  const guide = guides.find(g => g.id === id);
+  const { guide, loading, isSharedLink } = useGuide();
 
   if (!guide) {
     return (
       <div style={{ padding: '40px', textAlign: 'center' }}>
-        <h2>Guía no encontrada</h2>
-        <button className="btn-outline" onClick={() => navigate('/guias')} style={{ marginTop: '16px' }}>
-          Volver al Dashboard
-        </button>
+        <h2>{loading ? 'Abriendo la guía…' : 'Guía no encontrada'}</h2>
+        {!loading && <p>El enlace que estás intentando visitar no es válido o ha expirado.</p>}
       </div>
     );
   }
+
+  const listingUrl = airbnbHref(guide.airbnbUrl);
 
   const handlePrint = () => {
     window.print();
@@ -84,10 +83,13 @@ const GuidePdfView = () => {
     <div className="guide-wrapper pdf-view-wrapper">
       {/* Control Superior (Oculto al imprimir) */}
       <div className="guide-controls no-print">
-        <button className="btn-guide-back" onClick={() => navigate('/guias')}>
-          <ArrowLeft size={18} />
-          Volver al Dashboard
-        </button>
+        {/* El huésped no tiene dashboard al cual volver */}
+        {isSharedLink ? <div /> : (
+          <button className="btn-guide-back" onClick={() => navigate('/guias')}>
+            <ArrowLeft size={18} />
+            Volver al Dashboard
+          </button>
+        )}
         <button className="btn-guide-print" onClick={handlePrint}>
           <Printer size={18} />
           Guardar PDF / Imprimir
@@ -100,11 +102,11 @@ const GuidePdfView = () => {
           <div className="cover-header">
             <div className="cover-logos-container">
               <div className="logo-box">
-                <img src="/images/airbnb-logo.png" alt="Airbnb Logo" />
+                <img src={airbnbLogo} alt="Airbnb Logo" />
               </div>
               <div className="logo-divider"></div>
               <div className="logo-box">
-                <img src="/images/hospitalidad-digital-logo.png" alt="Hospitalidad Digital Logo" />
+                <img src="/logo-coanfitriones.png" alt="Hospitalidad Digital Logo" />
               </div>
             </div>
             <span className="cover-tagline">Guía de Uso de la Propiedad</span>
@@ -126,20 +128,20 @@ const GuidePdfView = () => {
 
           <div className="cover-address-block">
             <p className="cover-address">{guide.address}</p>
-            <a 
-              href={`https://${guide.airbnbUrl}`} 
+            {listingUrl && <a
+              href={listingUrl}
               target="_blank" 
               rel="noreferrer" 
               className="cover-link"
             >
-              https://{guide.airbnbUrl}
-            </a>
+              {listingUrl}
+            </a>}
           </div>
 
           <div className="cover-footer">
             <div className="cover-footer-left">
               <div className="cover-social-icons-wrapper" style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                <img src="/images/hospitalidad-digital-logo.png" alt="Hospitalidad Digital Logo" className="cover-footer-logo" />
+                <img src="/logo-coanfitriones.png" alt="Hospitalidad Digital Logo" className="cover-footer-logo" />
                 {renderSocialIcons()}
               </div>
               <span className="cover-website" style={{ marginTop: '8px' }}>coanfitrionesmexico.com.mx</span>
@@ -473,9 +475,9 @@ const GuidePdfView = () => {
           <div className="thank-you-banner" style={{ padding: '30px 20px', marginTop: 'auto', marginBottom: '16px', background: '#FF5A5F', borderRadius: '16px', color: 'white', textAlign: 'center' }}>
             <h2 className="thank-you-title" style={{ fontSize: '22px', fontWeight: 800, margin: '0 0 6px 0' }}>¡Gracias por tu estadía!</h2>
             <p className="thank-you-subtitle" style={{ fontSize: '13.5px', margin: '0 0 12px 0', opacity: 0.9 }}>Esperamos que hayas disfrutado tu tiempo aquí.</p>
-            <a href={`https://${guide.airbnbUrl}`} className="thank-you-link" target="_blank" rel="noreferrer" style={{ fontSize: '13.5px', color: 'white', textDecoration: 'underline', fontWeight: 600 }}>
-              https://{guide.airbnbUrl}
-            </a>
+            {listingUrl && <a href={listingUrl} className="thank-you-link" target="_blank" rel="noreferrer" style={{ fontSize: '13.5px', color: 'white', textDecoration: 'underline', fontWeight: 600 }}>
+              {listingUrl}
+            </a>}
           </div>
 
           {renderPageFooter(5, 5)}

@@ -3,19 +3,50 @@ import { useApp } from '../context/AppContext';
 import { Plus, BookOpen, Eye, Printer, Edit2, Trash2, Wifi, Copy, Check } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { generateShareUrl } from '../utils/guideShare';
+import type { WelcomeGuide } from '../types';
+
+// Link corto por guía, guardado en este navegador; se renueva al editar la guía.
+const CACHE_KEY = 'guide_short_urls';
+
+type CacheEntry = { url: string; updatedAt: string };
+function getCached(guide: WelcomeGuide): string | null {
+  try {
+    const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') as Record<string, CacheEntry>;
+    const e = cache[guide.id];
+    // Reusar solo si la guía no cambió desde la última vez (invalida al editar).
+    return e && e.updatedAt === guide.updatedAt ? e.url : null;
+  } catch { return null; }
+}
+
+function setCache(guide: WelcomeGuide, url: string): void {
+  try {
+    const cache = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}') as Record<string, CacheEntry>;
+    cache[guide.id] = { url, updatedAt: guide.updatedAt };
+    localStorage.setItem(CACHE_KEY, JSON.stringify(cache));
+  } catch { /* ignore storage errors */ }
+}
 
 const GuideBuilderDashboard = () => {
   const navigate = useNavigate();
   const { guides, deleteGuide } = useApp();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const handleCopyLink = (guideId: string) => {
-    // Generar la URL basada en el puerto y host actual
-    const guestLink = `${window.location.origin}/guia/${guideId}`;
-    navigator.clipboard.writeText(guestLink);
-    setCopiedId(guideId);
-    toast.success('¡Enlace copiado al portapapeles!');
-    setTimeout(() => setCopiedId(null), 2000);
+  // El link público usa el id corto del servidor: guide.id solo existe en este navegador.
+  const handleCopyLink = async (guide: WelcomeGuide) => {
+    try {
+      let link = getCached(guide);
+      if (!link) {
+        link = await generateShareUrl(guide);
+        setCache(guide, link);
+      }
+      await navigator.clipboard.writeText(link);
+      setCopiedId(guide.id);
+      toast.success('¡Enlace copiado al portapapeles!');
+      setTimeout(() => setCopiedId(null), 2000);
+    } catch {
+      toast.error('No se pudo generar el enlace. Revisa tu conexión e inténtalo de nuevo.');
+    }
   };
 
   const handleDelete = (id: string, name: string) => {
@@ -99,7 +130,7 @@ const GuideBuilderDashboard = () => {
                   {/* Row 1: Direct link for Guests */}
                   <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
                     <button 
-                      onClick={() => handleCopyLink(guide.id)}
+                      onClick={() => handleCopyLink(guide)}
                       className="btn-outline" 
                       style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px', fontSize: '13px', padding: '8px 12px', cursor: 'pointer' }}
                     >
