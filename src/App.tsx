@@ -1,7 +1,5 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { Toaster } from 'sonner';
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/react';
 import { AppProvider, useApp } from './context/AppContext';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import Sidebar from './components/Sidebar';
@@ -100,8 +98,6 @@ function App() {
         <BrowserRouter>
           <AppContent />
           <Toaster richColors position="top-right" />
-          <Analytics />
-          <SpeedInsights />
         </BrowserRouter>
       </AuthProvider>
     </AppProvider>

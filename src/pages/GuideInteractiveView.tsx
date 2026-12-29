@@ -542,7 +542,7 @@ const GuideInteractiveView = () => {
       <footer className="bg-surface-container-high px-margin-mobile md:px-margin-desktop mt-12 py-8">
         <div className="max-w-container-max mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="text-on-surface font-body-md font-semibold">
-            Operado por <a className="text-primary hover:underline text-decoration-none" href="https://hospitalidad-digital.vercel.app" target="_blank" rel="noreferrer">Hospitalidad Digital</a>
+            Operado por <a className="text-primary hover:underline text-decoration-none" href="https://coanfitrionesmexico.com.mx" target="_blank" rel="noreferrer">Hospitalidad Digital</a>
           </div>
           <div className="flex items-center gap-6 text-on-surface-variant">
             <a className="hover:text-primary transition-colors text-inherit text-decoration-none" href="#"><span translate="no" className="material-symbols-outlined notranslate">face</span></a>

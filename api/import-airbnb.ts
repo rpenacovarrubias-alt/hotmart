@@ -84,7 +84,7 @@ async function fetchViaApify(url: string): Promise<string> {
     throw new Error(
       'Airbnb está bloqueando el acceso desde el servidor (Cloudflare). ' +
         'Para habilitar la importación automática, agrega APIFY_API_TOKEN en ' +
-        'Vercel → Project → Settings → Environment Variables. ' +
+        'EasyPanel → servicio → Entorno. ' +
         'Obtén tu token gratis en console.apify.com.',
     );
   }
@@ -290,7 +290,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'Solo se aceptan URLs de Airbnb' });
   }
   if (!CLAUDE_API_KEY) {
-    return res.status(500).json({ error: 'ANTHROPIC_API_KEY no configurada en Vercel' });
+    return res.status(500).json({ error: 'ANTHROPIC_API_KEY no configurada en EasyPanel' });
   }
 
   const { publicUrl, listingId } = normalizeAirbnbUrl(normalizedUrl);
